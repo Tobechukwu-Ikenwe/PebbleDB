@@ -1,0 +1,31 @@
+name: Build and test
+"on": [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build build -j2
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+  arduino-uno:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+      - name: Install AVR core
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+      - name: Stage sketches
+        run: |
+          sh tools/stage_redboard_example.sh
+          sh tools/stage_redboard_monitor.sh
+      - name: Compile original EEPROM sketch
+        run: arduino-cli compile --fqbn arduino:avr:uno build/redboard_eeprom
+      - name: Compile proximity monitor
+        run: arduino-cli compile --fqbn arduino:avr:uno build/redboard_monitor

@@ -1,0 +1,13 @@
+/build/
+/cmake-build-*/
+*.pdb
+*.o
+*.a
+*.elf
+*.hex
+*.eep
+*.map
+/core
+/core.*
+/experiments/redboard/captures/
+.DS_Store
